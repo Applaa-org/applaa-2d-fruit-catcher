@@ -99,8 +99,6 @@
             display: flex;
             justify-content: space-between;
             font-size: 20px;
-           
-
             color: white;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
             font-weight: bold;
@@ -345,6 +343,10 @@
             powerups = [];
             particles = [];
             
+            // Reset player position
+            player.x = canvas.width / 2;
+            player.y = canvas.height - 80;
+            
             document.getElementById('startScreen').classList.add('hidden');
             document.getElementById('hud').classList.remove('hidden');
             document.getElementById('controls').classList.remove('hidden');
@@ -569,7 +571,9 @@
         function updatePowerups() {
             for (let i = powerups.length - 1; i >= 0; i--) {
                 const powerup = powerups[i];
-                powerup.y += powerup.speed;
+                powerup.y
+
+powerup.y += powerup.speed;
                 
                 // Check collision with player
                 if (powerup.x < player.x + player.width / 2 &&
@@ -608,9 +612,7 @@
                     victory();
                 } else {
                     gameState.levelTarget = gameState.level * 100;
-                    gameState.spawnRate = Math.max(500,
-
-gameState.spawnRate - 300);
+                    gameState.spawnRate = Math.max(500, gameState.spawnRate - 300);
                     gameState.speedMultiplier += 0.2;
                     updateHUD();
                 }
@@ -646,12 +648,30 @@ gameState.spawnRate - 300);
                 ctx.fillText(powerup.emoji, powerup.x + powerup.width / 2, powerup.y + powerup.height / 2);
             });
             
-            // Draw player (basket)
+            // Draw player (basket) - FIXED: Now properly visible
             ctx.fillStyle = '#8B4513';
             ctx.fillRect(player.x - player.width / 2, player.y - player.height / 2, player.width, player.height);
             ctx.strokeStyle = '#654321';
             ctx.lineWidth = 2;
             ctx.strokeRect(player.x - player.width / 2, player.y - player.height / 2, player.width, player.height);
+            
+            // Draw basket rim
+            ctx.strokeStyle = '#4A2C17';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(player.x - player.width / 2, player.y - player.height / 2);
+            ctx.lineTo(player.x + player.width / 2, player.y - player.height / 2);
+            ctx.stroke();
+            
+            // Draw basket pattern
+            ctx.strokeStyle = '#6B4423';
+            ctx.lineWidth = 1;
+            for (let i = -player.width / 2 + 10; i < player.width / 2; i += 10) {
+                ctx.beginPath();
+                ctx.moveTo(player.x + i, player.y - player.height / 2);
+                ctx.lineTo(player.x + i, player.y + player.height / 2);
+                ctx.stroke();
+            }
             
             // Draw active powerup indicators
             let powerupX = 10;

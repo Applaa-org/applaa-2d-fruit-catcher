@@ -9,8 +9,17 @@ var magnet_active: bool = false
 var shield_active: bool = false
 
 func _ready():
+	# Get screen width
 	screen_width = get_viewport().get_visible_rect().size.x
+	
+	# Ensure sprite is visible
+	if sprite:
+		sprite.show()
+	
+	# Connect to powerup signals
 	Global.powerup_activated.connect(_on_powerup_activated)
+	
+	print("Player initialized at position: ", position)
 
 func _physics_process(delta):
 	var direction = 0
@@ -28,9 +37,10 @@ func _physics_process(delta):
 		direction = 1
 	
 	velocity.x = direction * SPEED
+	velocity.y = 0  # Ensure no vertical movement
 	
 	# Keep player on screen
-	var half_width = sprite.texture.get_width() * sprite.scale.x * 0.5
+	var half_width = 40  # Half of basket width
 	if position.x < half_width:
 		position.x = half_width
 	elif position.x > screen_width - half_width:

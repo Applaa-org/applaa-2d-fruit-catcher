@@ -7,6 +7,7 @@ extends RigidBody2D
 @onready var sprite = $Sprite2D
 @onready var collision_shape = $CollisionShape2D
 @onready var area = $Area2D
+@onready var visible_notifier = $VisibleOnScreenNotifier2D
 
 var is_hazard: bool = false
 var damage: int = 0
@@ -42,9 +43,16 @@ func _ready():
 	linear_velocity = Vector2(0, speed)
 	
 	# Connect signals
-	area.body_entered.connect(_on_body_entered)
+	if area:
+		area.body_entered.connect(_on_body_entered)
+	
+	if visible_notifier:
+		visible_notifier.screen_exited.connect(_on_screen_exited)
+	
+	print("Fruit created: ", fruit_type, " at ", position)
 
 func _on_body_entered(body):
+	print("Fruit collision with: ", body.name)
 	if body.name == "Player":
 		if is_hazard:
 			if not Global.active_powerups.has("Shield"):
@@ -59,11 +67,13 @@ func _on_body_entered(body):
 		queue_free()
 
 func create_catch_effect():
-	var effect = preload("res://scenes/CatchEffect.tscn").instantiate()
-	get_tree().current_scene.add_child(effect)
-	effect.global_position = global_position
+	var effect_scene = preload("res://scenes/CatchEffect.tscn")
+	if ResourceLoader.exists(effect_scene.resource_path):
+		var effect = effect_scene.instantiate()
+		get_tree().current_scene.add_child(effect)
+		effect.global_position = global_position
 
-func _on_visible_on_screen_notifier_2d_screen_exited():
+func _on_screen_exited():
 	# Fruit fell off screen
 	if not is_hazard:
 		Global.lose_life()

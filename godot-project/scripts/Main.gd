@@ -11,9 +11,23 @@ var spawn_rate: float = 2.0
 var speed_multiplier: float = 1.0
 
 func _ready():
+	print("Main scene ready")
+	
+	# Verify player exists
+	if not player:
+		print("ERROR: Player not found!")
+		return
+	
+	print("Player found at: ", player.position)
+	
+	# Load level data
 	load_level(Global.current_level)
+	
+	# Connect timer signals
 	fruit_spawn_timer.timeout.connect(_spawn_fruit)
 	powerup_spawn_timer.timeout.connect(_spawn_powerup)
+	
+	# Start timers
 	fruit_spawn_timer.start()
 	powerup_spawn_timer.start()
 
@@ -31,6 +45,7 @@ func load_level(level_num: int):
 				spawn_rate = level_data.spawn_rate
 				speed_multiplier = level_data.speed_multiplier
 				fruit_spawn_timer.wait_time = spawn_rate
+				print("Level ", level_num, " loaded: ", level_data)
 
 func _spawn_fruit():
 	var fruit_scene = preload("res://scenes/Fruit.tscn")
@@ -49,6 +64,7 @@ func _spawn_fruit():
 	fruit.position = Vector2(spawn_x, -50)
 	
 	add_child(fruit)
+	print("Spawned fruit: ", selected_type, " at ", fruit.position)
 
 func _spawn_powerup():
 	if randf() < 0.3: # 30% chance
@@ -62,6 +78,7 @@ func _spawn_powerup():
 		powerup.position = Vector2(spawn_x, -50)
 		
 		add_child(powerup)
+		print("Spawned powerup: ", powerup.powerup_type)
 
 func weighted_random(weights):
 	var total = 0
@@ -78,5 +95,5 @@ func weighted_random(weights):
 
 func _process(delta):
 	# Check win condition
-	if Global.score >= level_data.target_score:
+	if level_data and Global.score >= level_data.target_score:
 		Global.next_level()

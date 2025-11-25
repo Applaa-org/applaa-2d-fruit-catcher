@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://e0f4p1q8r5s9"]
+[gd_scene load_steps=5 format=3 uid="uid://e0f4p1q8r5s9"]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://bvnqj8y7x2r3" path="res://scenes/Player.tscn" id="2"]
@@ -6,6 +6,11 @@
 
 [sub_resource type="Gradient" id="Gradient_1"]
 colors = PackedColorArray(0.470588, 0.705882, 0.980392, 1, 0.941176, 0.980392, 0.980392, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_1"]
+gradient = SubResource("Gradient_1")
+width = 1024
+height = 600
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
