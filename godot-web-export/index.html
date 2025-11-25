@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Fruit Catcher</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #87CEEB, #E0F6FF);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        #gameContainer {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            max-width: 100vw;
+            max-height: 100vh;
+            border: 3px solid #4CAF50;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: linear-gradient(to bottom, #87CEEB, #E0F6FF);
+        }
+        
+        #gameCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 7px;
+        }
+        
+        #startScreen, #gameOverScreen, #victoryScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            border-radius: 7px;
+        }
+        
+        .title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .score {
+            font-size: 24px;
+            margin: 10px 0;
+        }
+        
+        .button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .button:active {
+            transform: translateY(0);
+        }
+        
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+           
+
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-weight: bold;
+            z-index: 10;
+        }
+        
+        .hud-item {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        
+        .control-btn {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid white;
+            border-radius: 50%;
+            font-size: 30px;
+            color: white;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+        
+        .control-btn:active {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(0.95);
+        }
+        
+        #instructions {
+            text-align: center;
+            margin: 20px;
+            font-size: 16px;
+            line-height: 1.5;
+            max-width: 400px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        @media (max-width: 768px) {
+            #gameContainer {
+                width: 100vw;
+                height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+            
+            .title {
+                font-size: 36px;
+            }
+            
+            .button {
+                font-size: 18px;
+                padding: 12px 24px;
+            }
+            
+            #hud {
+                font-size: 16px;
+            }
+            
+            .control-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        
+        <div id="hud" class="hidden">
+            <div class="hud-item">Score: <span id="score">0</span></div>
+            <div class="hud-item">Lives: <span id="lives">3</span></div>
+            <div class="hud-item">Level: <span id="level">1</span></div>
+            <div class="hud-item" id="combo" class="hidden">Combo x<span id="comboCount">2</span>!</div>
+        </div>
+        
+        <div id="controls" class="hidden">
+            <button class="control-btn" id="leftBtn">◀</button>
+            <button class="control-btn" id="rightBtn">▶</button>
+        </div>
+        
+        <div id="startScreen">
+            <h1 class="title">2D Fruit Catcher</h1>
+            <div class="score">High Score: <span id="highScore">0</span></div>
+            <div id="instructions">
+                <strong>How to Play:</strong><br>
+                • Use A/D or Arrow Keys to move the basket<br>
+                • Catch falling fruits to earn points<br>
+                • Avoid bombs and rotten fruits<br>
+                • Collect power-ups for special abilities<br>
+                • Reach the target score to advance levels<br><br>
+                <strong>Power-ups:</strong><br>
+                • 🧲 Magnet: Auto-collect fruits<br>
+                • ⏰ Slow Time: Slow falling speed<br>
+                • 🛡️ Shield: Block one bomb<br>
+                • x2 Double Score: 2x points for 10 seconds
+            </div>
+            <button class="button" onclick="startGame()">Start Game</button>
+            <button class="button" onclick="closeGame()">Close</button>
+        </div>
+        
+        <div id="gameOverScreen" class="hidden">
+            <h1 class="title">Game Over</h1>
+            <div class="score">Final Score: <span id="finalScore">0</span></div>
+            <div class="score">High Score: <span id="finalHighScore">0</span></div>
+            <button class="button" onclick="restartGame()">Try Again</button>
+            <button class="button" onclick="showStartScreen()">Main Menu</button>
+            <button class="button" onclick="closeGame()">Close</button>
+        </div>
+        
+        <div id="victoryScreen" class="hidden">
+            <h1 class="title">Victory!</h1>
+            <div class="score">Final Score: <span id="victoryScore">0</span></div>
+            <div class="score">High Score: <span id="victoryHighScore">0</span></div>
+            <button class="button" onclick="restartGame()">Play Again</button>
+            <button class="button" onclick="showStartScreen()">Main Menu</button>
+            <button class="button" onclick="closeGame()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Set canvas size
+        function resizeCanvas() {
+            const container = document.getElementById('gameContainer');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Game state
+        let gameState = {
+            running: false,
+            score: 0,
+            lives: 3,
+            level: 1,
+            highScore: localStorage.getItem('fruitCatcherHighScore') || 0,
+            combo: 0,
+            comboTimer: 0,
+            scoreMultiplier: 1,
+            activePowerups: {},
+            levelTarget: 100,
+            spawnRate: 2000,
+            speedMultiplier: 1,
+            lastSpawn: 0,
+            lastPowerupSpawn: 0
+        };
+        
+        // Player
+        const player = {
+            x: canvas.width / 2,
+            y: canvas.height - 80,
+            width: 80,
+            height: 40,
+            speed: 5,
+            moving: { left: false, right: false }
+        };
+        
+        // Game objects
+        let fruits = [];
+        let powerups = [];
+        let particles = [];
+        
+        // Fruit types
+        const fruitTypes = [
+            { name: 'Apple', points: 10, speed: 2, color: '#FF6B6B', emoji: '🍎' },
+            { name: 'Orange', points: 15, speed: 2.5, color: '#FFA500', emoji: '🍊' },
+            { name: 'Grape', points: 20, speed: 3, color: '#9B59B6', emoji: '🍇' },
+            { name: 'Watermelon', points: 30, speed: 1.5, color: '#2ECC71', emoji: '🍉' },
+            { name: 'GoldenApple', points: 50, speed: 2, color: '#FFD700', emoji: '⭐' },
+            { name: 'Bomb', points: 0, speed: 2.5, color: '#2C3E50', emoji: '💣', isHazard: true },
+            { name: 'RottenFruit', points: 0, speed: 2, color: '#8B4513', emoji: '🤢', isHazard: true }
+        ];
+        
+        // Power-up types
+        const powerupTypes = [
+            { name: 'Magnet', duration: 5000, emoji: '🧲' },
+            { name: 'SlowTime', duration: 3000, emoji: '⏰' },
+            { name: 'Shield', duration: 1000, emoji: '🛡️' },
+            { name: 'DoubleScore', duration: 10000, emoji: 'x2' }
+        ];
+        
+        // Controls
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+        
+        leftBtn.addEventListener('mousedown', () => player.moving.left = true);
+        leftBtn.addEventListener('mouseup', () => player.moving.left = false);
+        leftBtn.addEventListener('touchstart', (e) => { e.preventDefault(); player.moving.left = true; });
+        leftBtn.addEventListener('touchend', (e) => { e.preventDefault(); player.moving.left = false; });
+        
+        rightBtn.addEventListener('mousedown', () => player.moving.right = true);
+        rightBtn.addEventListener('mouseup', () => player.moving.right = false);
+        rightBtn.addEventListener('touchstart', (e) => { e.preventDefault(); player.moving.right = true; });
+        rightBtn.addEventListener('touchend', (e) => { e.preventDefault(); player.moving.right = false; });
+        
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') player.moving.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') player.moving.right = true;
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') player.moving.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') player.moving.right = false;
+        });
+        
+        // Game functions
+        function startGame() {
+            gameState.running = true;
+            gameState.score = 0;
+            gameState.lives = 3;
+            gameState.level = 1;
+            gameState.combo = 0;
+            gameState.comboTimer = 0;
+            gameState.scoreMultiplier = 1;
+            gameState.activePowerups = {};
+            gameState.levelTarget = 100;
+            gameState.spawnRate = 2000;
+            gameState.speedMultiplier = 1;
+            
+            fruits = [];
+            powerups = [];
+            particles = [];
+            
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('controls').classList.remove('hidden');
+            
+            updateHUD();
+            gameLoop();
+        }
+        
+        function restartGame() {
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('victoryScreen').classList.add('hidden');
+            startGame();
+        }
+        
+        function showStartScreen() {
+            gameState.running = false;
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('victoryScreen').classList.add('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('controls').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+            document.getElementById('highScore').textContent = gameState.highScore;
+        }
+        
+        function closeGame() {
+            if (confirm('Are you sure you want to close the game?')) {
+                window.close();
+                // Fallback for browsers that don't allow window.close()
+                document.body.innerHTML = '<div style="text-align:center; margin-top:50px;"><h1>Game Closed</h1><p>You can close this tab manually.</p></div>';
+            }
+        }
+        
+        function gameOver() {
+            gameState.running = false;
+            if (gameState.score > gameState.highScore) {
+                gameState.highScore = gameState.score;
+                localStorage.setItem('fruitCatcherHighScore', gameState.highScore);
+            }
+            
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalHighScore').textContent = gameState.highScore;
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('controls').classList.add('hidden');
+        }
+        
+        function victory() {
+            gameState.running = false;
+            if (gameState.score > gameState.highScore) {
+                gameState.highScore = gameState.score;
+                localStorage.setItem('fruitCatcherHighScore', gameState.highScore);
+            }
+            
+            document.getElementById('victoryScore').textContent = gameState.score;
+            document.getElementById('victoryHighScore').textContent = gameState.highScore;
+            document.getElementById('victoryScreen').classList.remove('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('controls').classList.add('hidden');
+        }
+        
+        function updateHUD() {
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('lives').textContent = gameState.lives;
+            document.getElementById('level').textContent = gameState.level;
+            
+            if (gameState.combo > 1) {
+                document.getElementById('combo').classList.remove('hidden');
+                document.getElementById('comboCount').textContent = gameState.combo;
+            } else {
+                document.getElementById('combo').classList.add('hidden');
+            }
+        }
+        
+        function spawnFruit() {
+            const now = Date.now();
+            if (now - gameState.lastSpawn < gameState.spawnRate) return;
+            
+            const weights = [30, 25, 20, 15, 5, 3, 2];
+            const total = weights.reduce((a, b) => a + b, 0);
+            let random = Math.random() * total;
+            let index = 0;
+            
+            for (let i = 0; i < weights.length; i++) {
+                random -= weights[i];
+                if (random <= 0) {
+                    index = i;
+                    break;
+                }
+            }
+            
+            const fruitType = fruitTypes[index];
+            const fruit = {
+                x: Math.random() * (canvas.width - 40) + 20,
+                y: -40,
+                width: 40,
+                height: 40,
+                ...fruitType,
+                speed: fruitType.speed * gameState.speedMultiplier
+            };
+            
+            fruits.push(fruit);
+            gameState.lastSpawn = now;
+        }
+        
+        function spawnPowerup() {
+            const now = Date.now();
+            if (now - gameState.lastPowerupSpawn < 5000) return;
+            if (Math.random() > 0.3) return;
+            
+            const powerupType = powerupTypes[Math.floor(Math.random() * powerupTypes.length)];
+            const powerup = {
+                x: Math.random() * (canvas.width - 40) + 20,
+                y: -40,
+                width: 40,
+                height: 40,
+                ...powerupType,
+                speed: 1.5
+            };
+            
+            powerups.push(powerup);
+            gameState.lastPowerupSpawn = now;
+        }
+        
+        function activatePowerup(type, duration) {
+            gameState.activePowerups[type] = duration;
+            
+            switch(type) {
+                case 'DoubleScore':
+                    gameState.scoreMultiplier = 2;
+                    break;
+            }
+            
+            setTimeout(() => {
+                delete gameState.activePowerups[type];
+                if (type === 'DoubleScore') {
+                    gameState.scoreMultiplier = 1;
+                }
+            }, duration);
+        }
+        
+        function createParticles(x, y, color) {
+            for (let i = 0; i < 10; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: (Math.random() - 0.5) * 5,
+                    life: 1,
+                    color: color
+                });
+            }
+        }
+        
+        function updatePlayer() {
+            if (player.moving.left) {
+                player.x -= player.speed;
+            }
+            if (player.moving.right) {
+                player.x += player.speed;
+            }
+            
+            // Keep player on screen
+            player.x = Math.max(player.width / 2, Math.min(canvas.width - player.width / 2, player.x));
+        }
+        
+        function updateFruits() {
+            for (let i = fruits.length - 1; i >= 0; i--) {
+                const fruit = fruits[i];
+                fruit.y += fruit.speed;
+                
+                // Check collision with player
+                if (fruit.x < player.x + player.width / 2 &&
+                    fruit.x + fruit.width > player.x - player.width / 2 &&
+                    fruit.y < player.y + player.height / 2 &&
+                    fruit.y + fruit.height > player.y - player.height / 2) {
+                    
+                    if (fruit.isHazard) {
+                        if (!gameState.activePowerups.Shield) {
+                            gameState.lives--;
+                            if (gameState.lives <= 0) {
+                                gameOver();
+                                return;
+                            }
+                        } else {
+                            gameState.score += 5; // Bonus for blocking with shield
+                        }
+                        createParticles(fruit.x, fruit.y, '#FF0000');
+                    } else {
+                        let points = fruit.points * gameState.scoreMultiplier;
+                        gameState.score += points;
+                        
+                        // Combo system
+                        if (gameState.comboTimer > 0) {
+                            gameState.combo++;
+                            points = Math.floor(points * 1.5);
+                        } else {
+                            gameState.combo = 1;
+                        }
+                        gameState.comboTimer = 120; // 2 seconds at 60fps
+                        
+                        createParticles(fruit.x, fruit.y, fruit.color);
+                    }
+                    
+                    fruits.splice(i, 1);
+                    updateHUD();
+                }
+                // Check if fruit fell off screen
+                else if (fruit.y > canvas.height) {
+                    if (!fruit.isHazard) {
+                        gameState.lives--;
+                        if (gameState.lives <= 0) {
+                            gameOver();
+                            return;
+                        }
+                    }
+                    fruits.splice(i, 1);
+                    updateHUD();
+                }
+            }
+        }
+        
+        function updatePowerups() {
+            for (let i = powerups.length - 1; i >= 0; i--) {
+                const powerup = powerups[i];
+                powerup.y += powerup.speed;
+                
+                // Check collision with player
+                if (powerup.x < player.x + player.width / 2 &&
+                    powerup.x + powerup.width > player.x - player.width / 2 &&
+                    powerup.y < player.y + player.height / 2 &&
+                    powerup.y + powerup.height > player.y - player.height / 2) {
+                    
+                    activatePowerup(powerup.name, powerup.duration);
+                    createParticles(powerup.x, powerup.y, '#FFD700');
+                    powerups.splice(i, 1);
+                }
+                // Check if powerup fell off screen
+                else if (powerup.y > canvas.height) {
+                    powerups.splice(i, 1);
+                }
+            }
+        }
+        
+        function updateParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const particle = particles[i];
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.life -= 0.02;
+                
+                if (particle.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+        
+        function checkLevelComplete() {
+            if (gameState.score >= gameState.levelTarget) {
+                gameState.level++;
+                if (gameState.level > 5) {
+                    victory();
+                } else {
+                    gameState.levelTarget = gameState.level * 100;
+                    gameState.spawnRate = Math.max(500,
+
+gameState.spawnRate - 300);
+                    gameState.speedMultiplier += 0.2;
+                    updateHUD();
+                }
+            }
+        }
+        
+        function draw() {
+            // Clear canvas
+            ctx.fillStyle = 'rgba(135, 206, 235, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw particles
+            particles.forEach(particle => {
+                ctx.globalAlpha = particle.life;
+                ctx.fillStyle = particle.color;
+                ctx.fillRect(particle.x - 2, particle.y - 2, 4, 4);
+            });
+            ctx.globalAlpha = 1;
+            
+            // Draw fruits
+            fruits.forEach(fruit => {
+                ctx.font = '30px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(fruit.emoji, fruit.x + fruit.width / 2, fruit.y + fruit.height / 2);
+            });
+            
+            // Draw powerups
+            powerups.forEach(powerup => {
+                ctx.font = '30px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(powerup.emoji, powerup.x + powerup.width / 2, powerup.y + powerup.height / 2);
+            });
+            
+            // Draw player (basket)
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(player.x - player.width / 2, player.y - player.height / 2, player.width, player.height);
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(player.x - player.width / 2, player.y - player.height / 2, player.width, player.height);
+            
+            // Draw active powerup indicators
+            let powerupX = 10;
+            let powerupY = 70;
+            for (const [name, time] of Object.entries(gameState.activePowerups)) {
+                const powerupType = powerupTypes.find(p => p.name === name);
+                if (powerupType) {
+                    ctx.font = '20px Arial';
+                    ctx.fillText(powerupType.emoji, powerupX, powerupY);
+                    ctx.fillStyle = 'white';
+                    ctx.fillText((time / 1000).toFixed(1) + 's', powerupX + 25, powerupY);
+                    powerupX += 80;
+                }
+            }
+        }
+        
+        function gameLoop() {
+            if (!gameState.running) return;
+            
+            updatePlayer();
+            updateFruits();
+            updatePowerups();
+            updateParticles();
+            spawnFruit();
+            spawnPowerup();
+            checkLevelComplete();
+            
+            // Update combo timer
+            if (gameState.comboTimer > 0) {
+                gameState.comboTimer--;
+                if (gameState.comboTimer === 0) {
+                    gameState.combo = 0;
+                    updateHUD();
+                }
+            }
+            
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Initialize
+        document.getElementById('highScore').textContent = gameState.highScore;
+    </script>
+</body>
+</html>

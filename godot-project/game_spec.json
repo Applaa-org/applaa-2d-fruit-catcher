@@ -1,0 +1,53 @@
+{
+  "game": {
+    "name": "2D Fruit Catcher",
+    "type": "2D",
+    "genre": "arcade",
+    "description": "Catch falling fruits while avoiding bombs in this colorful arcade game with power-ups and multiple levels."
+  },
+  "settings": {
+    "window": {"width": 800, "height": 600},
+    "physics": {"gravity": 500}
+  },
+  "player": {
+    "name": "Basket",
+    "health": 3,
+    "speed": 400,
+    "abilities": ["move_left", "move_right", "catch_fruits"]
+  },
+  "entities": {
+    "fruits": [
+      {"name": "Apple", "points": 10, "speed": 150, "rarity": "common"},
+      {"name": "Orange", "points": 15, "speed": 180, "rarity": "common"},
+      {"name": "Grape", "points": 20, "speed": 200, "rarity": "uncommon"},
+      {"name": "Watermelon", "points": 30, "speed": 120, "rarity": "rare"},
+      {"name": "GoldenApple", "points": 50, "speed": 160, "rarity": "legendary"}
+    ],
+    "hazards": [
+      {"name": "Bomb", "damage": 1, "speed": 180},
+      {"name": "RottenFruit", "damage": 1, "speed": 150}
+    ],
+    "powerups": [
+      {"name": "Magnet", "duration": 5, "effect": "auto_collect"},
+      {"name": "SlowTime", "duration": 3, "effect": "slow_falling"},
+      {"name": "Shield", "duration": 1, "effect": "block_bomb"},
+      {"name": "DoubleScore", "duration": 10, "effect": "score_multiplier"}
+    ]
+  },
+  "levels": [
+    {"name": "Level 1", "spawn_rate": 2.0, "speed_multiplier": 1.0, "target_score": 100},
+    {"name": "Level 2", "spawn_rate": 1.8, "speed_multiplier": 1.2, "target_score": 250},
+    {"name": "Level 3", "spawn_rate": 1.5, "speed_multiplier": 1.4, "target_score": 500},
+    {"name": "Level 4", "spawn_rate": 1.2, "speed_multiplier": 1.6, "target_score": 800},
+    {"name": "Level 5", "spawn_rate": 1.0, "speed_multiplier": 1.8, "target_score": 1200}
+  ],
+  "logic": {
+    "winCondition": "reach_target_score",
+    "loseCondition": "lives_zero",
+    "scoring": {
+      "combo_time_window": 2.0,
+      "combo_multiplier": 1.5,
+      "base_multiplier": 1.0
+    }
+  }
+}
